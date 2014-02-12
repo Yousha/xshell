@@ -1,12 +1,18 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -g -pedantic -std=c99
 
-all: xshell
+TARGET = xshell
+OBJS = main.o
 
-xshell: main.c
-	$(CC) $(CFLAGS) main.c -o xshell
+all: $(TARGET)
+
+$(TARGET): main.c main.h
+    $(CC) $(CFLAGS) main.c -o $(TARGET)
+
+run: $(TARGET)
+    ./$(TARGET)
 
 clean:
-	rm -f xshell
+    rm -f $(TARGET)
 
-.PHONY: all clean
+.PHONY: all run clean

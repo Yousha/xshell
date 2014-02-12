@@ -1,70 +1,155 @@
-#define MAXIMUM_ELEMENTS 100
-#define MAXIMUM_ELEMENT_SIZE 50
+#ifndef MAIN_H
+#define MAIN_H
 
+// Standard C headers.
+#include <stdio.h> // For I/O functions.
+#include <stdlib.h> // For malloc, free, perror.
+#include <string.h> // For string manipulation.
+#include <ctype.h> // For character manipulation.
+
+// Function declarations.
+char **parseString(char *line);      // Tokenizes the input line into command + arguments.
+void freeArgument(char **arguments); // Frees memory allocated by parseString.
+
+/**
+ * Skips leading whitespace characters in a string.
+ */
 unsigned int getPosition(const char *string)
 {
-   unsigned int i = 0;
+    unsigned int i = 0;
 
-   while (isspace(string[i]) && string[i] != '\0')
-   {
-      i++;
-   }
+    // Skip all whitespace until end of string or non-space character.
+    while (isspace(string[i]) && string[i] != '\0')
+    {
+        i++;
+    }
 
-   return i;
+    return i;
 }
 
+/**
+ * Extracts one parameter from the input string.
+ * Handles quoted strings to support spaces within quotes.
+ */
 char *parseParameter(char *inputParameter)
 {
-	unsigned int j = 0;
-	unsigned int k = strlen(inputParameter);
-	char *chrParameter = malloc(MAXIMUM_ELEMENT_SIZE);
+    if (!inputParameter || strlen(inputParameter) == 0)
+    {
+        return NULL;
+    }
 
-	if(k == 0)
-	{
-		return (char *)NULL;
-	}
+    unsigned int j = 0;
+    unsigned int k = strlen(inputParameter);
+    char *chrParameter = malloc(MAXIMUM_ELEMENT_SIZE); // Fixed-size buffer for token.
 
-	for(; j < k; j ++)
-	{
-		if(inputParameter[j] != ' ')
-		{
-			chrParameter[j] = inputParameter[j];
-			chrParameter[j + 1] = '\0';
-		}
-		else
-		{
-			return chrParameter;
-		}
-	}
+    if (!chrParameter)
+    {
+        perror("malloc failed");
+        return NULL;
+    }
 
-	return chrParameter;
+    char quote_char = '\0'; // Track quote type if inside quotes.
+
+    // Copy characters until space or end of string (respecting quotes).
+    while (j < k && inputParameter[j] != '\0' && (quote_char != '\0' || inputParameter[j] != ' '))
+    {
+        if (quote_char == '\0' && (inputParameter[j] == '"' || inputParameter[j] == '\''))
+        {
+            quote_char = inputParameter[j]; // Start of quoted string.
+            j++;
+            continue;
+        }
+
+        if (quote_char != '\0' && inputParameter[j] == quote_char)
+        {
+            j++; // End of quoted string.
+            quote_char = '\0'; // Exit quote mode.
+            continue;
+        }
+
+        chrParameter[j] = inputParameter[j];
+        j++;
+    }
+
+    chrParameter[j] = '\0'; // Null-terminate the extracted parameter.
+    return chrParameter;
 }
 
+/**
+ * Tokenizes an entire command line into an array of strings.
+ * Dynamically resizes argument list as needed.
+ */
 char **parseString(char *line)
 {
-	unsigned int j = 0;
-	unsigned int offset = 0;
-	char **chrArguments = (char **) malloc(sizeof(char *) * MAXIMUM_ELEMENTS);
+    if (!line || line[0] == '\0')
+    {
+        return NULL;
+    }
 
-	while ((chrArguments[j] = parseParameter(line + offset)) != NULL)
-	{
-		offset += strlen(chrArguments[j]);
-		offset += getPosition(line + offset);
-		j ++;
-	}
+    unsigned int offset = 0;
+    unsigned int capacity = 16; // Initial allocation size.
+    char **chrArguments = malloc(capacity * sizeof(char *)); // Pointer to array of strings.
 
-	return chrArguments;
+    if (!chrArguments)
+    {
+        perror("malloc failed");
+        return NULL;
+    }
+
+    unsigned int j = 0;
+
+    while (1)
+    {
+        offset += getPosition(line + offset); // Skip whitespace.
+        line += offset;
+
+        if (*line == '\0') // End of line.
+            break;
+
+        if (j >= capacity - 1) // If nearing capacity, double it.
+        {
+            capacity *= 2;
+            char **newArgs = realloc(chrArguments, capacity * sizeof(char *));
+            if (!newArgs)
+            {
+                perror("realloc failed");
+                freeArgument(chrArguments);
+                return NULL;
+            }
+            chrArguments = newArgs;
+        }
+
+        chrArguments[j] = parseParameter((char *)line); // Parse next token.
+        if (!chrArguments[j])
+        {
+            freeArgument(chrArguments);
+            return NULL;
+        }
+
+        offset = strlen(chrArguments[j]); // Move past current token.
+        j++;
+    }
+
+    chrArguments[j] = NULL; // NULL-terminate the array.
+    return chrArguments;
 }
 
+/**
+ * Frees memory used by an array of strings.
+ */
 void freeArgument(char **arguments)
 {
-	unsigned int j = 0;
+    if (!arguments)
+        return;
 
-	for (; (arguments[j] != NULL); j ++)
-	{
-		//printf("%s\n", arguments[j]);
-		free(arguments[j]);
-	}
+    // Free each individual string,
+    for (unsigned int j = 0; arguments[j] != NULL; j++)
+    {
+        free(arguments[j]);
+    }
 
-	free(arguments);
+    // Free the array itself,
+    free(arguments);
 }
+
+#endif // MAIN_H
