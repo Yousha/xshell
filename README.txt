@@ -1,15 +1,15 @@
-xShell - An simple/basic Linux shell.
-(moved from Gitorious.org server to here)
+xShell - An simple/basic GNU+Linux shell.
+(moved from old Gitorious.org server to here)
 
 Description:
 ---------------
-xShell is a basic command-line shell written in C for Linux. It supports running external commands, handles user input, and includes built-in 'exit' functionality. This shell demonstrates process forking, execution, and simple input parsing.
+xShell is a basic command-line shell written in C for GNU+Linux OS. It supports running external commands, handles user input, and includes built-in 'exit' functionality. This shell demonstrates process forking, execution, and simple input parsing.
 
 Requirements:
 ---------------
-- Linux
+- GNU+Linux OS
 - GCC compiler
-- Make
+- Make tool
 
 Usage:
 ---------------
