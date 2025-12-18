@@ -30,3 +30,4 @@ Then type commands at prompt:
 Notes:
 ---------------
 - This shell does not support pipes, redirection, background jobs, or environment variables.
+
